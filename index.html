@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cyberpunk F1 VR Experience</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+</head>
+
+<body>
+    <a-scene fog="type: exponential; color: #000; density: 0.05">
+
+        <a-sky color="#050505"></a-sky>
+
+        <a-entity id="light-streaks">
+            <a-box position="-5 2 -50" width="0.1" height="0.1" depth="20" color="#ff00ff" animation="property: position; from: -5 2 -100; to: -5 2 20; dur: 1000; loop: true; easing: linear">
+            </a-box>
+            <a-box position="5 -2 -40" width="0.1" height="0.1" depth="15" color="#00ffff" animation="property: position; from: 5 -2 -100; to: 5 -2 20; dur: 800; loop: true; easing: linear">
+            </a-box>
+        </a-entity>
+
+        <a-entity id="neon-rings">
+            <a-torus color="#00ffff" radius="4" radius-tubular="0.05" segments-tubular="64" animation="property: position; from: 0 0 -60; to: 0 0 10; dur: 3000; loop: true; easing: linear">
+            </a-torus>
+            <a-torus color="#ff00ff" radius="4" radius-tubular="0.05" segments-tubular="64" animation="property: position; from: 0 0 -60; to: 0 0 10; dur: 3000; delay: 1500; loop: true; easing: linear">
+            </a-torus>
+        </a-entity>
+
+        <a-entity id="rig" position="0 0 0">
+            <a-camera wasd-controls-enabled="false" look-controls>
+
+                <a-entity position="0 -0.4 -0.7" rotation="-20 0 0">
+                    <a-torus radius="0.2" radius-tubular="0.02" color="#222" segments-tubular="32"></a-torus>
+                    <a-box width="0.4" height="0.05" depth="0.02" color="#111" position="0 0 0"></a-box>
+                </a-entity>
+
+                <a-entity position="0 -0.2 -0.5">
+                    <a-text value="SPEED: LUDICROUS" color="#00ffff" align="center" width="1" position="0 0.1 0"></a-text>
+                    <a-text value="205 KM/H" color="#ff00ff" align="center" width="1.5" position="0 0 0"></a-text>
+
+                    <a-plane color="#111" opacity="0.5" width="0.5" height="0.2" position="0 0.05 -0.01"></a-plane>
+                </a-entity>
+
+            </a-camera>
+        </a-entity>
+
+        <a-grid position="0 -2 0" material="color: #111; emissive: #00ffff; emissiveIntensity: 0.2"></a-grid>
+
+    </a-scene>
+</body>
+
+</html>

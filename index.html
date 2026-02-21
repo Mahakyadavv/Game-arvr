@@ -1,51 +1,88 @@
 <!DOCTYPE html>
 <html>
-
 <head>
-    <title>Cyberpunk F1 VR Experience</title>
+    <title>Cyberpunk F1 VR - Pro Version</title>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script>
+        // Custom Component for Game Logic
+        AFRAME.registerComponent('game-logic', {
+            init: function () {
+                this.score = 0;
+                this.speed = 200;
+                this.scoreText = document.querySelector('#score-display');
+                this.speedText = document.querySelector('#speed-display');
+                this.car = document.querySelector('#rig');
+                
+                // Keyboard Controls
+                window.addEventListener('keydown', (e) => {
+                    let pos = this.car.getAttribute('position');
+                    if (e.key === "ArrowLeft" && pos.x > -3) pos.x -= 0.2;
+                    if (e.key === "ArrowRight" && pos.x < 3) pos.x += 0.2;
+                    this.car.setAttribute('position', pos);
+                });
+            },
+            tick: function (time, timeDelta) {
+                // Fake speed variation for realism
+                let jitter = Math.floor(Math.random() * 5);
+                this.speedText.setAttribute('value', (280 + jitter) + " KM/H");
+                
+                // Ring Collision Logic (Simple Distance Check)
+                let rings = document.querySelectorAll('.ring');
+                let carPos = this.car.getAttribute('position');
+                
+                rings.forEach(ring => {
+                    let ringPos = ring.getAttribute('position');
+                    // Agar ring car ke paas se guzre aur car sahi position par ho
+                    if (Math.abs(ringPos.z - carPos.z) < 1 && Math.abs(ringPos.x - carPos.x) < 1.5) {
+                        this.score += 1;
+                        this.scoreText.setAttribute('value', "SCORE: " + this.score);
+                        // Flash ring green on hit
+                        ring.setAttribute('color', '#00ff00');
+                        setTimeout(() => ring.setAttribute('color', ring.dataset.originalColor), 500);
+                    }
+                });
+            }
+        });
+    </script>
 </head>
 
 <body>
-    <a-scene fog="type: exponential; color: #000; density: 0.05">
-
+    <a-scene game-logic fog="type: exponential; color: #000; density: 0.04">
         <a-sky color="#050505"></a-sky>
 
         <a-entity id="light-streaks">
-            <a-box position="-5 2 -50" width="0.1" height="0.1" depth="20" color="#ff00ff" animation="property: position; from: -5 2 -100; to: -5 2 20; dur: 1000; loop: true; easing: linear">
-            </a-box>
-            <a-box position="5 -2 -40" width="0.1" height="0.1" depth="15" color="#00ffff" animation="property: position; from: 5 -2 -100; to: 5 -2 20; dur: 800; loop: true; easing: linear">
-            </a-box>
+            <a-box position="-8 4 -80" width="0.1" height="0.1" depth="30" color="#ff00ff" 
+                   animation="property: position; from: -8 4 -120; to: -8 4 20; dur: 1200; loop: true; easing: linear"></a-box>
+            <a-box position="8 -3 -60" width="0.1" height="0.1" depth="20" color="#00ffff" 
+                   animation="property: position; from: 8 -3 -120; to: 8 -3 20; dur: 900; loop: true; easing: linear"></a-box>
         </a-entity>
 
-        <a-entity id="neon-rings">
-            <a-torus color="#00ffff" radius="4" radius-tubular="0.05" segments-tubular="64" animation="property: position; from: 0 0 -60; to: 0 0 10; dur: 3000; loop: true; easing: linear">
-            </a-torus>
-            <a-torus color="#ff00ff" radius="4" radius-tubular="0.05" segments-tubular="64" animation="property: position; from: 0 0 -60; to: 0 0 10; dur: 3000; delay: 1500; loop: true; easing: linear">
-            </a-torus>
+        <a-entity id="rings-container">
+            <a-torus class="ring" data-original-color="#00ffff" color="#00ffff" radius="3" radius-tubular="0.08" position="0 0 -60"
+                     animation="property: position; from: 0 0 -100; to: 0 0 20; dur: 4000; loop: true; easing: linear"></a-torus>
+            
+            <a-torus class="ring" data-original-color="#ff00ff" color="#ff00ff" radius="3" radius-tubular="0.08" position="2 0 -110"
+                     animation="property: position; from: 2 0 -150; to: 2 0 -10; dur: 4000; loop: true; easing: linear"></a-torus>
         </a-entity>
 
         <a-entity id="rig" position="0 0 0">
             <a-camera wasd-controls-enabled="false" look-controls>
-
-                <a-entity position="0 -0.4 -0.7" rotation="-20 0 0">
-                    <a-torus radius="0.2" radius-tubular="0.02" color="#222" segments-tubular="32"></a-torus>
-                    <a-box width="0.4" height="0.05" depth="0.02" color="#111" position="0 0 0"></a-box>
+                
+                <a-entity position="0 -0.4 -0.8" rotation="-15 0 0">
+                    <a-torus radius="0.25" radius-tubular="0.02" color="#111"></a-torus>
+                    <a-plane width="0.5" height="0.3" color="#222" position="0 -0.1 0.01"></a-plane>
                 </a-entity>
 
-                <a-entity position="0 -0.2 -0.5">
-                    <a-text value="SPEED: LUDICROUS" color="#00ffff" align="center" width="1" position="0 0.1 0"></a-text>
-                    <a-text value="205 KM/H" color="#ff00ff" align="center" width="1.5" position="0 0 0"></a-text>
-
-                    <a-plane color="#111" opacity="0.5" width="0.5" height="0.2" position="0 0.05 -0.01"></a-plane>
+                <a-entity position="0 0.15 -0.6">
+                    <a-text id="score-display" value="SCORE: 0" color="#00ff00" align="center" width="1.2" position="0 0.1 0"></a-text>
+                    <a-text id="speed-display" value="280 KM/H" color="#00ffff" align="center" width="2" position="0 0 0"></a-text>
+                    <a-plane color="#000" opacity="0.6" width="0.6" height="0.25" position="0 0.05 -0.01"></a-plane>
                 </a-entity>
 
             </a-camera>
         </a-entity>
 
-        <a-grid position="0 -2 0" material="color: #111; emissive: #00ffff; emissiveIntensity: 0.2"></a-grid>
-
+        <a-grid position="0 -2 0" material="color: #111; emissive: #ff00ff; emissiveIntensity: 0.1"></a-grid>
     </a-scene>
 </body>
-
 </html>
